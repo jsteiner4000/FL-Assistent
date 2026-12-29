@@ -1,7 +1,6 @@
 // The film behind the page: one photographed hall, four chrome bodies cut out of the same shot.
 // Scrolling moves `stelle` from chapter to chapter; between two chapters one body melts into the next.
 const Film = (() => {
-  const BPM = 155; // the light follows the kick, 2.6 per second: below 3 flashes per second
   const BILDER = ['oben', 'hoert', 'vergleicht', 'dreht'];
   const cv = document.getElementById('hall'), still = matchMedia('(prefers-reduced-motion: reduce)');
   const gl = cv.getContext('webgl', { antialias: false, alpha: false });
@@ -41,8 +40,8 @@ const Film = (() => {
   vec3 koerper(sampler2D b, float i, vec2 q, float d, float grob) {
     if (i > .5 && i < 1.5) { // sound runs outward through the mirror: two shifted copies fade over each other, so the rings never jump
       vec2 v = q - vec2(.2, .015); float r = length(v); v /= max(r, .02);
-      float tief = smoothstep(0., 110., d) * smoothstep(.0, .05, r), lauf = t * .55 * (.35 + live);
-      float stoss = .035 * sin(r * 26. - hit * 17.) * exp(-hit * 2.2) + .016 * kick * sin(r * 16. - ph * 9.);
+      float tief = smoothstep(0., 110., d) * smoothstep(.0, .05, r), lauf = t * .22;
+      float stoss = .035 * sin(r * 26. - hit * 17.) * exp(-hit * 2.2);
       float a = fract(lauf), c = fract(lauf + .5);
       return mix(farbe(b, q - v * (.085 * (a - .5) + stoss) * tief, grob), farbe(b, q - v * (.085 * (c - .5) + stoss) * tief, grob), abs(a * 2. - 1.));
     }
@@ -62,10 +61,10 @@ const Film = (() => {
   }
   void main() {
     vec2 uv = gl_FragCoord.xy / R, p = (gl_FragCoord.xy * 2. - R) / R.y;
-    float asp = R.x / R.y; kick = exp(-6.5 * ph) * live;
+    float asp = R.x / R.y; kick = .45 * exp(-5. * ph) * live; // only light, only while the visitor plays the beat; nothing ever shakes
 
     // the hall; the camera moves slowly towards the back wall while you read
-    vec2 h = (uv - .5) * (.965 - .075 * weg - .005 * kick) + .5 + maus * .006;
+    vec2 h = (uv - .5) * (.965 - .075 * weg) + .5 + maus * .006;
     float k = asp / 1.7778; h = k > 1. ? vec2(h.x, (h.y - .5) / k + .5) : vec2((h.x - .5) * k + .5, h.y);
     vec3 c = texture2D(hall, vec2(h.x, 1. - h.y)).rgb;
     float strahl = clamp((c.g - c.b) * 2.2, 0., 1.), an = light * smoothstep(.25, .8, auf);
@@ -80,7 +79,7 @@ const Film = (() => {
     // the chrome
     float T = .784 * size, m = 4. * f * (1. - f), aa = 900. / (T * R.y);
     vec2 mitte = at + vec2(0., .012 * sin(t * .7)) - maus * vec2(.035, .025);
-    vec2 q = (p - mitte) / (T * (1. + .014 * kick));
+    vec2 q = (p - mitte) / T;
     vec2 w = vec2(fluss(q * 1.6 + vec2(t * .10, 3.)), fluss(q * 1.6 + vec2(9., -t * .12))) - .5;
 
     // mirrored in the wet floor, soft
@@ -121,7 +120,7 @@ const Film = (() => {
     c *= 1. - still;
     c *= 1. - .34 * smoothstep(.45, 1.25, length((uv - .5) * vec2(1.35, 1.2)) * 1.25);
     c = c / (1. + .10 * c);
-    gl_FragColor = vec4(c * smoothstep(0., .5, auf) + (hash(gl_FragCoord.xy + fract(t) * 91.) - .5) * .020, 1.);
+    gl_FragColor = vec4(c * smoothstep(0., .5, auf) + (hash(gl_FragCoord.xy) - .5) * .012, 1.);
   }`;
 
   const loc = {}, tex = {};
@@ -169,7 +168,7 @@ const Film = (() => {
     else { z.size *= Math.min(1, asp / 1.5); z.unten = 0; }
     Object.assign(z, extra);
     const da = n => tex[BILDER[n]] ? n : 0;
-    const eins = { t: clock, ph: still.matches ? .3 : api.phase(), hit: clock - hitAt, live: z.live, light: z.light, size: z.size * (1 - .10 * Math.sin(Math.PI * f)), ia: da(a.bild), ib: da(b.bild), f,
+    const eins = { t: clock, ph: api.phase(), hit: clock - hitAt, live: extra.live || 0, light: z.light, size: z.size * (1 - .10 * Math.sin(Math.PI * f)), ia: da(a.bild), ib: da(b.bild), f,
       seite: z.seite, unten: z.unten, gleich: sanft(1.72, 2.06, stelle), dreh: sanft(2.55, 3.18, stelle), weg: stelle / (keys.length - 1), auf: 1 - Math.pow(1 - auf, 2) };
     for (const n in eins) gl.uniform1f(loc[n], eins[n]);
     gl.uniform2f(loc.R, w, h); gl.uniform2f(loc.at, z.px * asp, z.py); gl.uniform2f(loc.maus, maus.x, maus.y);
@@ -188,7 +187,7 @@ const Film = (() => {
   requestAnimationFrame(loop);
   if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { maus.zx = e.clientX / innerWidth * 2 - 1; maus.zy = 1 - e.clientY / innerHeight * 2; }, { passive: true });
   const api = {
-    phase: () => (clock * BPM / 60) % 1, hit() { hitAt = clock; }, draw,
+    phase: () => 9, hit() { hitAt = clock; }, draw,
     set(k, wo, mehr = {}) { keys = k; ziel = wo; extra = mehr; if (still.matches) draw(0); },
   };
   addEventListener('resize', () => still.matches && draw(0));
