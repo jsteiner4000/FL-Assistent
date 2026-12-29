@@ -4,7 +4,7 @@ Claude hört deinen Track und arbeitet direkt in FL Studio mit.
 
 **[FL-Assistent-Setup.exe herunterladen](https://github.com/jsteiner4000/FL-Assistent/raw/main/FL-Assistent-Setup.exe)** · [Webseite mit Vorführung](https://jsteiner4000.github.io/FL-Assistent/)
 
-Version 0.1, ganz frisch und noch kaum getestet. Speichere dein Projekt, bevor du Claude etwas ändern lässt.
+Version 0.1. Speichere dein Projekt, bevor du Claude etwas ändern lässt.
 
 ## Was du brauchst
 
