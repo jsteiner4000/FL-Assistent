@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FL Assistent: Claude in FL Studio</title>
+<meta name="description" content="Claude hört deinen Track, vergleicht ihn mit deinen Referenzen und arbeitet direkt in FL Studio mit. Für Windows.">
+<meta property="og:title" content="FL Assistent: Claude in FL Studio">
+<meta property="og:description" content="Claude hört deinen Track und arbeitet direkt in FL Studio mit. Für Windows.">
+<meta property="og:image" content="https://jsteiner4000.github.io/FL-Assistent/vorschau.jpg">
+<meta name="theme-color" content="#0b0d0d">
+<link rel="icon" href="icon.png">
+<link rel="preload" as="image" href="hall.jpg">
+<style>
+:root{--grund:#0b0d0d;--schrift:#f2f5f4;--leise:#b9c1bf;--acid:#ccff1a;--auf-acid:#10150a;--glas:#0e1112d9;--kante:#ffffff26;--feder:cubic-bezier(.2,.9,.25,1);--schriftart:"Segoe UI Variable Display","Segoe UI",-apple-system,"SF Pro Display",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{overflow-x:clip;color-scheme:dark;background:var(--grund);scroll-behavior:smooth;scroll-padding-top:4rem}
+body{color:var(--schrift);font:400 1.125rem/1.55 var(--schriftart);-webkit-font-smoothing:antialiased;overflow-x:clip}
+#hall{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;background:var(--grund)}
+a{color:inherit;text-underline-offset:.25em}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sprung{position:absolute;left:-99rem}.sprung:focus{left:1rem;top:1rem;z-index:9;background:#000;padding:.7rem 1rem}
+
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:1.5rem;padding:.6rem clamp(1.1rem,4vw,4rem);font-size:1rem}
+header::before{content:"";position:absolute;inset:0 0 -1.6rem;z-index:-1;background:linear-gradient(#0b0d0ddd,#0b0d0d00);pointer-events:none}
+header a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+header a:hover{text-decoration:underline}
+header a:first-child{font-weight:650;margin-right:auto}
+
+section{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:6rem clamp(1.1rem,6vw,6.5rem)}
+.text{position:relative;width:min(34rem,100%)}
+.text::before{content:"";position:absolute;inset:-22% -26%;z-index:-1;background:radial-gradient(closest-side,#080a0ae0 35%,#080a0a00);pointer-events:none}
+.rechts{justify-content:flex-end}
+h1{font-size:clamp(3.4rem,8.6vw,8rem);line-height:.92;font-weight:700;letter-spacing:-.045em;margin-left:-.05em}
+h2{font-size:clamp(2.4rem,5vw,4.4rem);line-height:1;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+p{color:var(--leise);max-width:36rem;text-wrap:pretty}
+.satz{font-size:clamp(1.3rem,2vw,1.6rem);line-height:1.35;color:var(--schrift);margin:1.6rem 0 2.2rem}
+h2+p{margin-top:1.2rem}
+.klein{font-size:1rem}
+
+.laden{display:inline-flex;align-items:center;gap:.75rem;min-height:56px;padding:.7rem 1.7rem;border-radius:99px;background:var(--acid);color:var(--auf-acid);font-weight:650;font-size:1.15rem;text-decoration:none;transition:transform .35s var(--feder),background-color .2s}
+.laden:hover{background:#dbff5c;transform:scale(1.03)}
+.laden:active{transform:scale(.97);transition-duration:.1s}
+.laden svg,.spiel svg{width:20px;height:20px;flex:none}
+.laden+.klein{margin-top:1rem;max-width:22rem}
+
+/* what you write to Claude */
+.frage{display:inline-block;margin-top:2rem;padding:.85rem 1.25rem;border-radius:1.3rem 1.3rem .3rem 1.3rem;background:var(--glas);border:1px solid var(--kante);color:var(--schrift);font-size:1.2rem;line-height:1.4}
+
+/* step sequencer */
+#steps{flex-direction:column;align-items:stretch;justify-content:center;gap:2rem}
+.pult{background:var(--glas);border:1px solid var(--kante);border-radius:26px;padding:clamp(.9rem,2vw,1.6rem)}
+.wuensche{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.3rem}
+.wuensche button,.spiel{min-height:46px;padding:.5rem 1.1rem;border-radius:99px;background:#ffffff1f;transition:background-color .2s,transform .3s var(--feder)}
+.wuensche button:hover{background:#ffffff36}
+.wuensche button:active,.spiel:active{transform:scale(.96)}
+.wuensche button[aria-pressed=true]{background:#fff;color:#111}
+.wuensche .spiel{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;background:var(--acid);color:var(--auf-acid);font-weight:650;min-width:8.6rem}
+.wuensche .spiel:hover{background:#dbff5c}
+.spur{display:grid;grid-template-columns:5.2rem repeat(16,minmax(0,1fr));gap:6px;align-items:center;margin-top:8px}
+.spur span{font-size:1rem;color:var(--leise)}
+.spur button{position:relative;height:clamp(40px,5.4vw,58px);border-radius:9px;background:#ffffff17;box-shadow:inset 0 1px 0 #ffffff14;transition:background-color .18s,transform .3s var(--feder)}
+.spur button:nth-child(8n+2),.spur button:nth-child(8n+3),.spur button:nth-child(8n+4),.spur button:nth-child(8n+5){background:#ffffff26}
+.spur button:hover{background:#ffffff42}
+.spur button[aria-pressed=true]{background:linear-gradient(#f6f9f8,#a9b3b1)}
+.spur button.jetzt::after{content:"";position:absolute;left:22%;right:22%;bottom:5px;height:3px;border-radius:3px;background:#ffffff90}
+.spur button.jetzt[aria-pressed=true]{background:var(--acid);transform:scale(1.06);transition:none}
+.spur button.jetzt[aria-pressed=true]::after{background:#10150a}
+
+/* set up */
+#einrichten{align-items:center;gap:clamp(2rem,5vw,5rem);justify-content:space-between}
+#einrichten::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0b0d0d00,#0b0d0dd9 22%)}
+#einrichten .text::before{display:none}
+figure{flex:0 1 46rem;margin:0}
+figure img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 1px var(--kante),0 40px 90px -20px #000}
+figcaption{font-size:1rem;color:var(--leise);margin-top:.9rem}
+ol{list-style:none;padding:0;margin:1.8rem 0 2rem;display:grid;gap:1.1rem;counter-reset:s}
+li{counter-increment:s;display:grid;grid-template-columns:2.4rem 1fr;color:var(--leise)}
+li::before{content:counter(s);color:var(--acid);font-weight:700}
+li b{display:block;color:var(--schrift);font-weight:650}
+footer{background:var(--grund);padding:2rem clamp(1.1rem,6vw,6.5rem) 2.6rem;color:var(--leise);font-size:1rem;display:flex;flex-wrap:wrap;gap:1rem 3rem;justify-content:space-between}
+footer nav{display:flex;gap:1.6rem}
+footer nav a{min-height:44px;display:inline-flex;align-items:center}
+
+/* arrival; without JavaScript everything is simply there */
+.js .auf{opacity:0;transform:translateY(16px)}
+.js .auf.da{opacity:1;transform:none;transition:opacity .6s,transform .8s var(--feder);transition-delay:calc(var(--n,0)*90ms)}
+.js .frage i{font-style:normal;opacity:0}
+.js .frage.da i{opacity:1;transition:opacity .25s;transition-delay:calc(350ms + var(--w)*85ms)}
+
+@media (max-width:1000px){#einrichten{flex-direction:column;align-items:flex-start}figure{flex:none;width:100%}}
+@media (max-width:760px){
+ section{align-items:flex-end;padding-block:5rem 3.5rem}
+ #steps{padding-top:26rem;gap:1.4rem}
+ .rechts{justify-content:flex-start}
+ .text::before{inset:-12% -30%}
+ .spur{grid-template-columns:repeat(8,minmax(0,1fr));margin-top:14px}
+ .spur span{grid-column:1/-1;line-height:1}
+ .laden{width:100%;justify-content:center}
+ header a.weg{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,.js .auf.da,.js .frage.da i{transition:none!important}
+ .js .auf{transform:none}
+ .rechts{justify-content:flex-start}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<canvas id="hall" aria-hidden="true"></canvas>
+<a class="sprung" href="#hoert">Zum Inhalt</a>
+<header>
+ <a href="#oben">FL Assistent</a>
+ <a class="weg" href="#steps">Ausprobieren</a>
+ <a href="#einrichten">Einrichten</a>
+ <a href="https://github.com/jsteiner4000/FL-Assistent">GitHub</a>
+</header>
+<main>
+<section id="oben" data-chrom='{"px":0.47,"py":0.02,"size":1,"live":0.75,"light":0.8}'>
+ <div class="text">
+  <h1 class="auf">FL Assistent</h1>
+  <p class="satz auf" style="--n:1">Claude hört deinen Track und arbeitet direkt in FL Studio mit.</p>
+  <div class="auf" style="--n:2">
+   <a class="laden" href="https://github.com/jsteiner4000/FL-Assistent/raw/main/FL-Assistent-Setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Für Windows laden</a>
+   <p class="klein">Kostenlos, 57 MB. Du brauchst FL Studio 2025 und ein eigenes Claude-Abo.</p>
+  </div>
+ </div>
+</section>
+
+<section id="hoert" class="rechts" data-chrom='{"px":-0.5,"py":0.0,"size":1.08,"live":1,"light":1}'>
+ <div class="text">
+  <h2 class="auf">Hört zu</h2>
+  <p class="auf" style="--n:1">Claude nimmt ein paar Takte auf, während FL spielt. Es misst Lautheit, Bass, Dynamik und Stereobild und sagt dir, was auffällt.</p>
+  <p class="frage auf" style="--n:2">Hör dir meinen Drop an. Was fehlt?</p>
+ </div>
+</section>
+
+<section id="vergleicht" data-chrom='{"px":0.5,"py":0.05,"size":0.86,"live":0.5,"light":0.9}'>
+ <div class="text">
+  <h2 class="auf">Vergleicht</h2>
+  <p class="auf" style="--n:1">Leg fertige Tracks, die so klingen, wie du es willst, in einen Ordner. Claude misst sie genauso wie deinen und zeigt dir den Abstand.</p>
+  <p class="frage auf" style="--n:2">Vergleich meinen Mix mit meiner Referenz.</p>
+ </div>
+</section>
+
+<section id="dreht" class="rechts" data-chrom='{"px":-0.48,"py":-0.02,"size":1.0,"live":0.3,"work":1,"light":0.8}'>
+ <div class="text">
+  <h2 class="auf">Dreht mit</h2>
+  <p class="auf" style="--n:1">Mixer, Plugin-Regler, Tempo, Noten und Steps: Claude stellt es direkt in deinem Projekt ein. Vorher fragt es dich.</p>
+  <p class="frage auf" style="--n:2">Mach die Bassline etwas dunkler.</p>
+ </div>
+</section>
+
+<section id="steps" data-chrom='{"px":0.52,"py":0.5,"size":0.66,"live":0.4,"light":1}'>
+ <div class="text">
+  <h2 class="auf">Baut den Beat</h2>
+  <p class="auf" style="--n:1">Du schreibst, was du willst, und Claude setzt die Steps in dein Channel Rack. Hier kannst du es mit drei Wünschen ausprobieren.</p>
+ </div>
+ <div class="pult auf" style="--n:2">
+  <div class="wuensche" id="wuensche">
+   <button class="spiel" id="spiel" type="button"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path id="zeichen" d="M5 3l12 7-12 7z"/></svg><span>Anhören</span></button>
+  </div>
+  <div id="raster" role="group" aria-label="Step-Sequencer, mit den Pfeiltasten bewegen"></div>
+ </div>
+</section>
+
+<section id="einrichten" data-chrom='{"px":0.45,"py":0.35,"size":0.8,"live":0.4,"light":0.35}'>
+ <div class="text">
+  <h2 class="auf">In vier Schritten verbunden</h2>
+  <ol class="auf" style="--n:1">
+   <li><div><b>Setup starten</b>Das Programm ist nicht signiert. Warnt Windows, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.</div></li>
+   <li><div><b>loopMIDI und FL Studio</b>Die App richtet beides ein. Deine alten MIDI-Einstellungen sichert sie vorher.</div></li>
+   <li><div><b>Claude</b>Du ziehst eine Datei in das Claude-Fenster und klickst auf „Installieren“.</div></li>
+   <li><div><b>Testen</b>Öffne FL Studio und klick einmal. Dann steht die Verbindung.</div></li>
+  </ol>
+  <div class="auf" style="--n:2">
+   <a class="laden" href="https://github.com/jsteiner4000/FL-Assistent/raw/main/FL-Assistent-Setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Für Windows laden</a>
+   <p class="klein">Version 0.1, ganz frisch und noch kaum getestet. Für Windows 10 und 11.</p>
+  </div>
+ </div>
+ <figure class="auf" style="--n:2"><img src="app.jpg" width="1040" height="660" loading="lazy" alt="Die App FL Assistent beim ersten Schritt der Einrichtung"><figcaption>Die App führt dich durch und repariert später per Klick.</figcaption></figure>
+</section>
+</main>
+<footer>
+ <p>Kein Open Source, alle Rechte vorbehalten. Eigenständiges Projekt, nicht von Image-Line oder Anthropic.</p>
+ <nav aria-label="Weitere Projekte"><a href="https://jsteiner4000.github.io/HENKER/">HENKER</a><a href="https://jsteiner4000.github.io/STATTA/">STATTA</a></nav>
+</footer>
+<script src="chrome.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* arrival */
+for (const f of $$('.frage')) f.innerHTML = f.textContent.split(' ').map((w, i) => `<i style="--w:${i}">${w}</i>`).join(' ');
+const sieht = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('da'); sieht.unobserve(e.target); } }), { threshold: .15 });
+$$('.auf').forEach(e => sieht.observe(e));
+
+/* the chrome travels from chapter to chapter */
+const kapitel = $$('section').map(el => ({ el, ziel: { work: 0, fail: 0, ...JSON.parse(el.dataset.chrom) } }));
+let laeuft = false;
+function platz() {
+  const asp = innerWidth / innerHeight, hoch = asp < .9, mitte = scrollY + innerHeight / 2;
+  const m = kapitel.map(k => k.el.offsetTop + k.el.offsetHeight / 2);
+  let i = 0; while (i < m.length - 2 && mitte > m[i + 1]) i++;
+  let f = Math.min(1, Math.max(0, (mitte - m[i]) / (m[i + 1] - m[i]))); f = f * f * (3 - 2 * f);
+  const a = kapitel[ruhig.matches ? 0 : i].ziel, b = kapitel[ruhig.matches ? 0 : i + 1].ziel, z = { veil: 0 };
+  for (const n in a) z[n] = a[n] + (b[n] - a[n]) * f;
+  if (hoch) { z.px *= .35; z.py = .42 + 1.5 * Math.max(0, i + f - 4); z.size = Math.min(1, asp * 1.2) * z.size; } // phone: above the text, gone for the long list at the end
+  else z.size *= Math.min(1, asp / 1.5);
+  if (laeuft) { z.live = 1; z.light = 1; }
+  Chrome.set(z);
+}
+addEventListener('scroll', platz, { passive: true }); addEventListener('resize', platz); addEventListener('load', platz); platz();
+
+/* sequencer: sounds are made here in the browser */
+const SPUREN = ['Kick', 'Rumble', 'Hats', 'Clap'], BPM = 155, STEP = 60 / BPM / 4;
+const aus = '................';
+const WUENSCHE = [
+  ['Vier Kicks auf den Boden', ['x...x...x...x...', aus, aus, aus]],
+  ['Mehr Druck, richtig Schranz', ['x...x...x...x...', '..xx..xx..xx..xx', 'x.x.x.x.x.x.x.x.', '....x.......x...']],
+  ['Lass die Kick stolpern', ['x..x..x...x..x..', '.x..x..xx..x..xx', '..x...x...x...x.', '....x.......x..x']],
+];
+const muster = SPUREN.map(() => Array(16).fill(false)), tasten = [];
+SPUREN.forEach((name, r) => {
+  const spur = document.createElement('div'); spur.className = 'spur'; spur.innerHTML = `<span>${name}</span>`; tasten[r] = [];
+  for (let s = 0; s < 16; s++) {
+    const b = document.createElement('button'); b.type = 'button'; b.tabIndex = r || s ? -1 : 0; b.setAttribute('aria-label', `${name}, Step ${s + 1}`);
+    b.onclick = () => { setze(r, s, !muster[r][s]); waehle(-1); };
+    b.onkeydown = e => { const d = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[e.key]; if (!d) return;
+      e.preventDefault(); const n = tasten[(r + d[0] + 4) % 4][(s + d[1] + 16) % 16]; b.tabIndex = -1; n.tabIndex = 0; n.focus(); };
+    tasten[r][s] = b; spur.append(b); setze(r, s, false);
+  }
+  $('#raster').append(spur);
+});
+function setze(r, s, an) { muster[r][s] = an; tasten[r][s].setAttribute('aria-pressed', an); }
+let auftrag = 0;
+function waehle(n) { auftrag++; $$('.wunsch').forEach((b, i) => b.setAttribute('aria-pressed', i === n)); }
+WUENSCHE.forEach(([text, neu], n) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'wunsch'; b.textContent = text;
+  b.onclick = () => { waehle(n); const mein = auftrag; if (!ruhig.matches) Chrome.hit();
+    for (let s = 0; s < 16; s++) setTimeout(() => { if (mein === auftrag) neu.forEach((z, r) => setze(r, s, z[s] === 'x')); }, ruhig.matches ? 0 : s * 28); };
+  $('#wuensche').append(b);
+});
+WUENSCHE[1][1].forEach((z, r) => [...z].forEach((c, s) => setze(r, s, c === 'x'))); waehle(1);
+
+let ac, raus, rausch, naechster, schritt, uhr, geplant = [], schlag = -9;
+function bereit() {
+  ac = new AudioContext();
+  const druck = ac.createDynamicsCompressor(); raus = ac.createGain(); raus.gain.value = .55; raus.connect(druck).connect(ac.destination);
+  rausch = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate); const d = rausch.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+const kurve = new Float32Array(1024).map((_, i) => Math.tanh((i / 511.5 - 1) * 4));
+function huelle(t, laut, lang) { const g = ac.createGain(); g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(.0008, t + lang); g.connect(raus); return g; }
+function ton(r, t) {
+  if (r < 2) { // kick and rumble: a falling sine, driven hard
+    const o = ac.createOscillator(), w = ac.createWaveShaper(), lang = r ? .13 : .3; w.curve = kurve;
+    o.frequency.setValueAtTime(r ? 58 : 210, t); o.frequency.exponentialRampToValueAtTime(r ? 44 : 47, t + (r ? .1 : .07));
+    o.connect(w).connect(huelle(t, r ? .3 : .85, lang)); o.start(t); o.stop(t + lang);
+  } else { // hats and clap: noise
+    const q = ac.createBufferSource(), f = ac.createBiquadFilter(), lang = r === 2 ? .05 : .16; q.buffer = rausch;
+    f.type = r === 2 ? 'highpass' : 'bandpass'; f.frequency.value = r === 2 ? 8200 : 1700; f.Q.value = .8;
+    q.connect(f).connect(huelle(t, r === 2 ? .22 : .6, lang)); q.start(t); q.stop(t + lang);
+  }
+}
+function plane() { while (naechster < ac.currentTime + .15) { muster.forEach((m, r) => m[schritt] && ton(r, naechster)); geplant.push([naechster, schritt]); schritt = (schritt + 1) % 16; naechster += STEP; } }
+function bild() {
+  if (!laeuft) return;
+  while (geplant.length && geplant[0][0] <= ac.currentTime) {
+    const [t, s] = geplant.shift();
+    tasten.forEach(z => z.forEach((b, i) => b.classList.toggle('jetzt', i === s)));
+    if (muster[0][s] && t - schlag > STEP * 3.9) schlag = t; // the light never flashes more than 2.6 times a second, whatever pattern is set
+  }
+  requestAnimationFrame(bild);
+}
+const eigenerTakt = Chrome.phase;
+function halt() { laeuft = false; clearInterval(uhr); ac.suspend(); Chrome.phase = eigenerTakt; $$('.jetzt').forEach(b => b.classList.remove('jetzt')); zeige(); }
+function zeige() { $('#zeichen').setAttribute('d', laeuft ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 3l12 7-12 7z'); $('#spiel span').textContent = laeuft ? 'Stopp' : 'Anhören'; platz(); }
+$('#spiel').onclick = async () => {
+  if (laeuft) return halt();
+  if (!ac) bereit();
+  await ac.resume(); laeuft = true; geplant = []; schritt = 0; schlag = -9; naechster = ac.currentTime + .06;
+  Chrome.phase = () => Math.min(9, Math.max(0, (ac.currentTime - schlag) / (STEP * 4)));
+  plane(); uhr = setInterval(plane, 30); requestAnimationFrame(bild); zeige();
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden && laeuft) halt(); });
+</script>
+</body>
+</html>
