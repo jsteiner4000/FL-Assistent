@@ -10,7 +10,8 @@
 <meta property="og:image" content="https://jsteiner4000.github.io/FL-Assistent/vorschau.jpg">
 <meta name="theme-color" content="#0b0d0d">
 <link rel="icon" href="icon.png">
-<link rel="preload" as="image" href="hall.jpg">
+<link rel="preload" as="image" href="film/leer.webp">
+<link rel="preload" as="image" href="film/oben.webp">
 <style>
 :root{--grund:#0b0d0d;--schrift:#f2f5f4;--leise:#b9c1bf;--acid:#ccff1a;--auf-acid:#10150a;--glas:#0e1112d9;--kante:#ffffff26;--feder:cubic-bezier(.2,.9,.25,1);--schriftart:"Segoe UI Variable Display","Segoe UI",-apple-system,"SF Pro Display",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -30,10 +31,9 @@ header a:first-child{font-weight:650;margin-right:auto}
 
 section{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:6rem clamp(1.1rem,6vw,6.5rem)}
 .text{position:relative;width:min(34rem,100%)}
-.text::before{content:"";position:absolute;inset:-22% -26%;z-index:-1;background:radial-gradient(closest-side,#080a0ae0 35%,#080a0a00);pointer-events:none}
 .rechts{justify-content:flex-end}
-h1{font-size:clamp(3.4rem,8.6vw,8rem);line-height:.92;font-weight:700;letter-spacing:-.045em;margin-left:-.05em}
-h2{font-size:clamp(2.4rem,5vw,4.4rem);line-height:1;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(3.4rem,8.6vw,8rem);line-height:.92;font-weight:600;letter-spacing:-.05em;margin-left:-.05em}
+h2{font-size:clamp(2.6rem,5.6vw,5.2rem);line-height:1;font-weight:600;letter-spacing:-.042em;text-wrap:balance}
 p{color:var(--leise);max-width:36rem;text-wrap:pretty}
 .satz{font-size:clamp(1.3rem,2vw,1.6rem);line-height:1.35;color:var(--schrift);margin:1.6rem 0 2.2rem}
 h2+p{margin-top:1.2rem}
@@ -71,7 +71,6 @@ h2+p{margin-top:1.2rem}
 /* set up */
 #einrichten{align-items:center;gap:clamp(2rem,5vw,5rem);justify-content:space-between}
 #einrichten::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0b0d0d00,#0b0d0dd9 22%)}
-#einrichten .text::before{display:none}
 figure{flex:0 1 46rem;margin:0}
 figure img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 1px var(--kante),0 40px 90px -20px #000}
 figcaption{font-size:1rem;color:var(--leise);margin-top:.9rem}
@@ -89,12 +88,15 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 .js .frage i{font-style:normal;opacity:0}
 .js .frage.da i{opacity:1;transition:opacity .25s;transition-delay:calc(350ms + var(--w)*85ms)}
 
+/* text leaves before it slides under the header */
+@supports (animation-timeline:view()){section:not(#einrichten) .text{animation:geht linear both;animation-timeline:view(block 5rem 0px);animation-range:exit 0% exit 45%}}
+@keyframes geht{to{opacity:0}}
+
 @media (max-width:1000px){#einrichten{flex-direction:column;align-items:flex-start}figure{flex:none;width:100%}}
 @media (max-width:760px){
  section{align-items:flex-end;padding-block:5rem 3.5rem}
  #steps{padding-top:26rem;gap:1.4rem}
  .rechts{justify-content:flex-start}
- .text::before{inset:-12% -30%}
  .spur{grid-template-columns:repeat(8,minmax(0,1fr));margin-top:14px}
  .spur span{grid-column:1/-1;line-height:1}
  .laden{width:100%;justify-content:center}
@@ -119,10 +121,10 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
  <a href="https://github.com/jsteiner4000/FL-Assistent">GitHub</a>
 </header>
 <main>
-<section id="oben" data-chrom='{"px":0.47,"py":0.02,"size":1,"live":0.75,"light":0.8}'>
+<section id="oben" data-chrom='{"bild":0,"px":0.395,"py":0.014,"size":1,"live":0.75,"light":1,"seite":-1}'>
  <div class="text">
   <h1 class="auf">FL Assistent</h1>
-  <p class="satz auf" style="--n:1">Claude hört deinen Track und arbeitet direkt in FL Studio mit.</p>
+  <p class="satz auf" style="--n:1">Claude hört deinen Track und arbeitet direkt in FL&nbsp;Studio mit.</p>
   <div class="auf" style="--n:2">
    <a class="laden" href="https://github.com/jsteiner4000/FL-Assistent/raw/main/FL-Assistent-Setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Für Windows laden</a>
    <p class="klein">Kostenlos, 57 MB. Du brauchst FL Studio 2025 und ein eigenes Claude-Abo.</p>
@@ -130,7 +132,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
  </div>
 </section>
 
-<section id="hoert" class="rechts" data-chrom='{"px":-0.5,"py":0.0,"size":1.08,"live":1,"light":1}'>
+<section id="hoert" class="rechts" data-chrom='{"bild":1,"px":-0.377,"py":0.01,"size":1,"live":1,"light":1.05,"seite":1}'>
  <div class="text">
   <h2 class="auf">Hört zu</h2>
   <p class="auf" style="--n:1">Claude nimmt ein paar Takte auf, während FL spielt. Es misst Lautheit, Bass, Dynamik und Stereobild und sagt dir, was auffällt.</p>
@@ -138,7 +140,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
  </div>
 </section>
 
-<section id="vergleicht" data-chrom='{"px":0.5,"py":0.05,"size":0.86,"live":0.5,"light":0.9}'>
+<section id="vergleicht" data-chrom='{"bild":2,"px":0.411,"py":-0.01,"size":1,"live":0.5,"light":1,"seite":-1}'>
  <div class="text">
   <h2 class="auf">Vergleicht</h2>
   <p class="auf" style="--n:1">Leg fertige Tracks, die so klingen, wie du es willst, in einen Ordner. Claude misst sie genauso wie deinen und zeigt dir den Abstand.</p>
@@ -146,7 +148,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
  </div>
 </section>
 
-<section id="dreht" class="rechts" data-chrom='{"px":-0.48,"py":-0.02,"size":1.0,"live":0.3,"work":1,"light":0.8}'>
+<section id="dreht" class="rechts" data-chrom='{"bild":3,"px":-0.383,"py":0.08,"size":1,"live":0.35,"light":1,"seite":1}'>
  <div class="text">
   <h2 class="auf">Dreht mit</h2>
   <p class="auf" style="--n:1">Mixer, Plugin-Regler, Tempo, Noten und Steps: Claude stellt es direkt in deinem Projekt ein. Vorher fragt es dich.</p>
@@ -154,7 +156,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
  </div>
 </section>
 
-<section id="steps" data-chrom='{"px":0.52,"py":0.5,"size":0.66,"live":0.4,"light":1}'>
+<section id="steps" data-chrom='{"bild":1,"px":0.56,"py":0.44,"size":0.62,"live":0.6,"light":1,"seite":-0.7}'>
  <div class="text">
   <h2 class="auf">Baut den Beat</h2>
   <p class="auf" style="--n:1">Du schreibst, was du willst, und Claude setzt die Steps in dein Channel Rack. Hier kannst du es mit drei Wünschen ausprobieren.</p>
@@ -167,7 +169,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
  </div>
 </section>
 
-<section id="einrichten" data-chrom='{"px":0.45,"py":0.35,"size":0.8,"live":0.4,"light":0.35}'>
+<section id="einrichten" data-chrom='{"bild":0,"px":0.5,"py":0.45,"size":0.7,"live":0.4,"light":0.3,"seite":0}'>
  <div class="text">
   <h2 class="auf">In vier Schritten verbunden</h2>
   <ol class="auf" style="--n:1">
@@ -188,7 +190,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
  <p>Kein Open Source, alle Rechte vorbehalten. Eigenständiges Projekt, nicht von Image-Line oder Anthropic.</p>
  <nav aria-label="Weitere Projekte"><a href="https://jsteiner4000.github.io/HENKER/">HENKER</a><a href="https://jsteiner4000.github.io/STATTA/">STATTA</a></nav>
 </footer>
-<script src="chrome.js"></script>
+<script src="film.js"></script>
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -197,20 +199,15 @@ for (const f of $$('.frage')) f.innerHTML = f.textContent.split(' ').map((w, i) 
 const sieht = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('da'); sieht.unobserve(e.target); } }), { threshold: .15 });
 $$('.auf').forEach(e => sieht.observe(e));
 
-/* the chrome travels from chapter to chapter */
-const kapitel = $$('section').map(el => ({ el, ziel: { work: 0, fail: 0, ...JSON.parse(el.dataset.chrom) } }));
+/* the film follows the chapters: 0 is the first, 1 the second, 1.5 halfway between */
+const kapitel = $$('section').map(el => ({ el, bild: JSON.parse(el.dataset.chrom) })), bilder = kapitel.map(k => k.bild);
 let laeuft = false;
 function platz() {
-  const asp = innerWidth / innerHeight, hoch = asp < .9, mitte = scrollY + innerHeight / 2;
-  const m = kapitel.map(k => k.el.offsetTop + k.el.offsetHeight / 2);
+  const mitte = scrollY + innerHeight / 2, m = kapitel.map(k => k.el.offsetTop + k.el.offsetHeight / 2);
   let i = 0; while (i < m.length - 2 && mitte > m[i + 1]) i++;
-  let f = Math.min(1, Math.max(0, (mitte - m[i]) / (m[i + 1] - m[i]))); f = f * f * (3 - 2 * f);
-  const a = kapitel[ruhig.matches ? 0 : i].ziel, b = kapitel[ruhig.matches ? 0 : i + 1].ziel, z = { veil: 0 };
-  for (const n in a) z[n] = a[n] + (b[n] - a[n]) * f;
-  if (hoch) { z.px *= .35; z.py = .42 + 1.5 * Math.max(0, i + f - 4); z.size = Math.min(1, asp * 1.2) * z.size; } // phone: above the text, gone for the long list at the end
-  else z.size *= Math.min(1, asp / 1.5);
-  if (laeuft) { z.live = 1; z.light = 1; }
-  Chrome.set(z);
+  const wo = i + Math.min(1, Math.max(0, (mitte - m[i]) / (m[i + 1] - m[i])));
+  const schub = ruhig.matches ? 0 : Math.max(0, -$('#steps').getBoundingClientRect().top / innerHeight * 2);
+  Film.set(bilder, ruhig.matches ? 0 : wo, laeuft ? { schub, live: 1, light: 1.1 } : { schub });
 }
 addEventListener('scroll', platz, { passive: true }); addEventListener('resize', platz); addEventListener('load', platz); platz();
 
@@ -239,7 +236,7 @@ let auftrag = 0;
 function waehle(n) { auftrag++; $$('.wunsch').forEach((b, i) => b.setAttribute('aria-pressed', i === n)); }
 WUENSCHE.forEach(([text, neu], n) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'wunsch'; b.textContent = text;
-  b.onclick = () => { waehle(n); const mein = auftrag; if (!ruhig.matches) Chrome.hit();
+  b.onclick = () => { waehle(n); const mein = auftrag; if (!ruhig.matches) Film.hit();
     for (let s = 0; s < 16; s++) setTimeout(() => { if (mein === auftrag) neu.forEach((z, r) => setze(r, s, z[s] === 'x')); }, ruhig.matches ? 0 : s * 28); };
   $('#wuensche').append(b);
 });
@@ -274,14 +271,14 @@ function bild() {
   }
   requestAnimationFrame(bild);
 }
-const eigenerTakt = Chrome.phase;
-function halt() { laeuft = false; clearInterval(uhr); ac.suspend(); Chrome.phase = eigenerTakt; $$('.jetzt').forEach(b => b.classList.remove('jetzt')); zeige(); }
+const eigenerTakt = Film.phase;
+function halt() { laeuft = false; clearInterval(uhr); ac.suspend(); Film.phase = eigenerTakt; $$('.jetzt').forEach(b => b.classList.remove('jetzt')); zeige(); }
 function zeige() { $('#zeichen').setAttribute('d', laeuft ? 'M4 3h4v14H4zM12 3h4v14h-4z' : 'M5 3l12 7-12 7z'); $('#spiel span').textContent = laeuft ? 'Stopp' : 'Anhören'; platz(); }
 $('#spiel').onclick = async () => {
   if (laeuft) return halt();
   if (!ac) bereit();
   await ac.resume(); laeuft = true; geplant = []; schritt = 0; schlag = -9; naechster = ac.currentTime + .06;
-  Chrome.phase = () => Math.min(9, Math.max(0, (ac.currentTime - schlag) / (STEP * 4)));
+  Film.phase = () => Math.min(9, Math.max(0, (ac.currentTime - schlag) / (STEP * 4)));
   plane(); uhr = setInterval(plane, 30); requestAnimationFrame(bild); zeige();
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden && laeuft) halt(); });
